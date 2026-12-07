@@ -17,7 +17,9 @@
 - Enable per environment through Admin → Apps (`REACT_ENABLED_APPS` is empty in deploy-states).
 - Standards-based rules (D35):
   - [x] `mL` (UCUM/ISMP), `cc` → `mL`, trailing-zero warning (ISMP)
-  - [ ] Dosage-form targets from SNOMED CT dose forms (CARE's `dosage_form` valueset), e.g. `e/d` → Eye drops, `DT` → Dispersible tablet
+  - [x] Dosage-form wording from SNOMED CT dose forms (D36–D39)
+  - [x] SNOMED sentence case ("Eye drops") confirmed (D38)
+  - [ ] Optional synonym swaps toward SNOMED ("Enteric coated tablet" → "Gastro-resistant oral tablet", "Dry syrup" → "Powder for oral suspension"); these change words, so need sign-off
   - [ ] Decide on `IU` vs "international units" (ISMP)
   - [ ] Check how many staging products have coded `definitional` data (dose form, strength); if enough, build names from it
   - [ ] Spelling correction / drug-master matching via the NRCeS India Drug Extension (SNOMED affiliate licence)

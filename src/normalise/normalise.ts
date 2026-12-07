@@ -1,12 +1,15 @@
 import {
   CANONICAL_UNITS,
   DOSAGE_FORMS,
+  DOSE_FORM_PHRASE_ALIASES,
+  DOSE_FORM_PHRASE_BLOCKERS,
   KEEP_LOWER,
   KEEP_UPPER,
   LOWERCASE_WORDS,
   RECASE_MIXED_CASE_NAMES,
   UNIT_ALIASES,
 } from "./rules";
+import { SNOMED_BASIC_DOSE_FORMS, SNOMED_PHARMACEUTICAL_DOSE_FORMS } from "./snomedDoseForms";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const alternation = (words: string[]) =>
@@ -16,6 +19,23 @@ const UNIT_ALT = alternation(Object.keys(UNIT_ALIASES));
 const CANON_UNIT_ALT = alternation([...CANONICAL_UNITS]);
 const FORM_ALT = alternation(Object.keys(DOSAGE_FORMS));
 const KEEP_LOWER_ALT = alternation(Object.keys(KEEP_LOWER));
+
+// Multi-word SNOMED dose-form terms (hierarchy nodes like "Oral dose form" excluded),
+// keyed by lower case, plus aliases; values are the SNOMED preferred terms.
+const DOSE_FORM_PHRASES = new Map<string, string>([
+  ...[...SNOMED_PHARMACEUTICAL_DOSE_FORMS, ...SNOMED_BASIC_DOSE_FORMS]
+    .map(([, term]) => term)
+    .filter((term) => / /.test(term) && !/dose form$/.test(term))
+    .map((term): [string, string] => [term.toLowerCase(), term]),
+  ...Object.entries(DOSE_FORM_PHRASE_ALIASES),
+]);
+const PHRASE_ALT = alternation([...DOSE_FORM_PHRASES.keys()]);
+const SNOMED_PHRASE_VALUES = new Map(
+  [...new Set(DOSE_FORM_PHRASES.values())].map((t): [string, string] => [t.toLowerCase(), t]),
+);
+const SNOMED_PHRASE_ALT = alternation([...SNOMED_PHRASE_VALUES.keys()]);
+// Not directly after a letter/digit, nor after a blocking word ("Enteric coated tablet").
+const PHRASE_START = `(?<![\\p{L}\\d/])(?<!(?:${alternation(DOSE_FORM_PHRASE_BLOCKERS)})[ -])`;
 
 // A unit directly after a number, optionally separated by spaces.
 const UNIT_AFTER_NUMBER = new RegExp(
@@ -31,12 +51,20 @@ const DOSAGE_FORM = new RegExp(
   `(?<![\\p{L}\\d/])(${FORM_ALT})\\.?(?![\\p{L}\\d/])`,
   "giu",
 );
+const DOSE_FORM_PHRASE = new RegExp(
+  `${PHRASE_START}(${PHRASE_ALT})(?![\\p{L}\\d/])`,
+  "giu",
+);
 const KEEP_LOWER_TOKEN = new RegExp(
   `(?<![\\p{L}])(${KEEP_LOWER_ALT})(?![\\p{L}])`,
   "giu",
 );
 // Word-ish runs that the casing step looks at; everything else is kept verbatim.
-const WORD_PART = new RegExp(`${KEEP_LOWER_ALT}|[\\p{L}\\p{N}']+`, "giu");
+// SNOMED phrases come first so "Eye drops" is cased as one unit.
+const WORD_PART = new RegExp(
+  `${PHRASE_START}(?:${SNOMED_PHRASE_ALT})(?![\\p{L}\\d/])|${KEEP_LOWER_ALT}|[\\p{L}\\p{N}']+`,
+  "giu",
+);
 
 const FORM_VALUES = new Set(Object.values(DOSAGE_FORMS));
 const KEEP_LOWER_VALUES = new Set(Object.values(KEEP_LOWER));
@@ -88,12 +116,18 @@ function canonicaliseUnits(s: string): string {
 }
 
 function canonicaliseForms(s: string): string {
-  return s.replace(DOSAGE_FORM, (_m, word: string) => DOSAGE_FORMS[word.toLowerCase()]);
+  // Single words first ("susp" -> "Suspension"), then SNOMED phrases
+  // ("Oral Suspension" -> "Oral suspension", "e/d" -> "Eye drops").
+  return s
+    .replace(DOSAGE_FORM, (_m, word: string) => DOSAGE_FORMS[word.toLowerCase()])
+    .replace(DOSE_FORM_PHRASE, (_m, phrase: string) => DOSE_FORM_PHRASES.get(phrase.toLowerCase())!);
 }
 
 /** Fixed spelling for a word part, or null when it is a plain word. */
 function fixedCase(part: string): string | null {
   const lower = part.toLowerCase();
+  const phrase = SNOMED_PHRASE_VALUES.get(lower);
+  if (phrase) return phrase;
   if (KEEP_LOWER_VALUES.has(lower)) return lower;
   if (CANONICAL_UNITS.has(part) || FORM_VALUES.has(part)) return part;
   if (KEEP_UPPER[lower]) return KEEP_UPPER[lower];

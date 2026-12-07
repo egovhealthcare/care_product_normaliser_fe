@@ -30,6 +30,7 @@ npm run seed -- --facility <uuid> --other-facility <uuid>
 ## Layout
 
 - `src/normalise/rules.ts`: unit, dosage-form and casing lists. Tune here.
+- `src/normalise/snomedDoseForms.ts`: SNOMED CT dose-form terms (generated; `npm run snomed:dose-forms`).
 - `src/normalise/normalise.ts`: the pure `normalise(name)` function.
 - `src/lib/apply.ts`: rename loop (fresh read, minimal PUT, cancel).
 - `src/pages/NormalisePage.tsx`: the page.

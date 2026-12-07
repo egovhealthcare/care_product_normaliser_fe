@@ -74,6 +74,39 @@ export const DOSAGE_FORMS: Record<string, string> = {
   powder: "Powder",
 };
 
+/**
+ * Dosage-form targets above that are not SNOMED CT basic dose forms. SNOMED has
+ * no route-free "Injection" or "Drops"; it only has qualified forms such as
+ * "Solution for injection" or "Eye drops", which an abbreviation can't tell us.
+ */
+export const NON_SNOMED_DOSAGE_FORMS = new Set(["Injection", "Drops"]);
+
+/**
+ * Common variants of multi-word SNOMED CT dose forms, mapped to the SNOMED
+ * preferred term. Any SNOMED dose-form phrase already spelled out in a name
+ * (e.g. "Oral Suspension", "EYE OINTMENT") is rewritten to the SNOMED term
+ * automatically; these aliases only cover spellings SNOMED doesn't use.
+ */
+export const DOSE_FORM_PHRASE_ALIASES: Record<string, string> = {
+  "e/d": "Eye drops",
+  "eye drop": "Eye drops",
+  eyedrop: "Eye drops",
+  eyedrops: "Eye drops",
+  "ear drop": "Ear drops",
+  "nasal drop": "Nasal drops",
+  "nose drop": "Nasal drops",
+  "nose drops": "Nasal drops",
+  "oral drop": "Oral drops",
+  "film coated tablet": "Film-coated tablet",
+};
+
+/**
+ * Words that, right before a SNOMED phrase, mean the name describes a longer
+ * form SNOMED words differently ("Enteric coated tablet" is SNOMED's
+ * "Gastro-resistant oral tablet"). The phrase is then left untouched.
+ */
+export const DOSE_FORM_PHRASE_BLOCKERS = ["enteric", "sugar"];
+
 /** Words always written in a fixed (mostly upper) case. */
 export const KEEP_UPPER: Record<string, string> = {
   ors: "ORS",

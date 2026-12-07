@@ -15,7 +15,8 @@
     "typecheck": "tsc -b --noEmit",
     "seed": "node --experimental-strip-types scripts/seed-messy-products.ts",
     "e2e": "node e2e/run.mjs",
-    "e2e:cancel": "node e2e/cancel.mjs"
+    "e2e:cancel": "node e2e/cancel.mjs",
+    "snomed:dose-forms": "node --experimental-strip-types scripts/fetch-snomed-dose-forms.ts"
   },
   "dependencies": {
     "i18next": "^26.3.0",
