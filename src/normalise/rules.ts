@@ -1,0 +1,118 @@
+// Tunable data for the name normaliser. Logic lives in normalise.ts; edit the
+// lists here to change behaviour. All keys are lower case.
+
+/**
+ * Unit spellings mapped to their canonical form. A unit is only recognised
+ * directly after a number ("500mg", "500 MG") or directly after a "/" that
+ * follows a unit or number ("mg/Ml").
+ */
+export const UNIT_ALIASES: Record<string, string> = {
+  mg: "mg",
+  milligram: "mg",
+  milligrams: "mg",
+  mcg: "mcg",
+  "µg": "mcg",
+  ug: "mcg",
+  microgram: "mcg",
+  micrograms: "mcg",
+  g: "g",
+  gm: "g",
+  gms: "g",
+  gram: "g",
+  grams: "g",
+  kg: "kg",
+  kgs: "kg",
+  ml: "ml",
+  milliliter: "ml",
+  milliliters: "ml",
+  millilitre: "ml",
+  millilitres: "ml",
+  l: "L",
+  ltr: "L",
+  litre: "L",
+  liter: "L",
+  litres: "L",
+  liters: "L",
+  iu: "IU",
+  cm: "cm",
+  mm: "mm",
+};
+
+/** Canonical unit spellings; the casing step leaves these untouched. */
+export const CANONICAL_UNITS = new Set(Object.values(UNIT_ALIASES));
+
+/**
+ * Dosage-form words, matched as whole words with an optional trailing dot.
+ * Replaced in place; never moved.
+ */
+export const DOSAGE_FORMS: Record<string, string> = {
+  tab: "Tablet",
+  tabs: "Tablet",
+  tablet: "Tablet",
+  tablets: "Tablet",
+  cap: "Capsule",
+  caps: "Capsule",
+  capsule: "Capsule",
+  capsules: "Capsule",
+  inj: "Injection",
+  injection: "Injection",
+  syp: "Syrup",
+  syr: "Syrup",
+  syrup: "Syrup",
+  susp: "Suspension",
+  oint: "Ointment",
+  ointment: "Ointment",
+  crm: "Cream",
+  gtt: "Drops",
+  drops: "Drops",
+  sol: "Solution",
+  soln: "Solution",
+  pwd: "Powder",
+  powd: "Powder",
+  powder: "Powder",
+};
+
+/** Words always written in a fixed (mostly upper) case. */
+export const KEEP_UPPER: Record<string, string> = {
+  ors: "ORS",
+  iv: "IV",
+  im: "IM",
+  sc: "SC",
+  sr: "SR",
+  xr: "XR",
+  er: "ER",
+  cr: "CR",
+  mr: "MR",
+  ds: "DS",
+  ip: "IP",
+  bp: "BP",
+  usp: "USP",
+  hcl: "HCl",
+  nfi: "NFI",
+  pcm: "PCM",
+  ecg: "ECG",
+  cfu: "CFU",
+  fg: "FG",
+  fr: "Fr",
+};
+
+/** Whole tokens always written in lower case (concentration notation). */
+export const KEEP_LOWER: Record<string, string> = {
+  "w/v": "w/v",
+  "w/w": "w/w",
+  "v/v": "v/v",
+};
+
+/** Lower case unless first word. Only applied when a name is being re-cased. */
+export const LOWERCASE_WORDS = new Set(["and", "of", "in", "with", "for", "per", "as"]);
+
+/**
+ * When false, names that already use mixed case ("Arnica montana Q",
+ * "Povidone iodine") keep their casing; only units, dosage forms and the
+ * fixed-case lists above are touched. Names written entirely in upper or
+ * lower case are always re-cased.
+ */
+export const RECASE_MIXED_CASE_NAMES = false;
+
+/** Max length of `ProductKnowledge.name` in the backend. */
+export const MAX_NAME_LENGTH = 255;

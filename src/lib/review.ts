@@ -1,0 +1,63 @@
+import { MAX_NAME_LENGTH } from "@/normalise/rules";
+import { normalise } from "@/normalise/normalise";
+import type { ProductKnowledge } from "@/types/productKnowledge";
+
+export type RowStatus = "no_change" | "changed" | "too_long" | "empty";
+
+export interface ReviewRow {
+  slug: string;
+  originalName: string;
+  suggestedName: string;
+  productType: string;
+  status: RowStatus;
+  duplicate: boolean;
+  ticked: boolean;
+}
+
+export function statusFor(originalName: string, suggestedName: string): RowStatus {
+  const name = suggestedName.trim();
+  if (name === "") return "empty";
+  if (name.length > MAX_NAME_LENGTH) return "too_long";
+  return name === originalName ? "no_change" : "changed";
+}
+
+/** Rows sharing a suggested name (case-insensitive) and product type. */
+export function markDuplicates(rows: ReviewRow[]): ReviewRow[] {
+  const key = (r: ReviewRow) => `${r.productType}\u0000${r.suggestedName.trim().toLowerCase()}`;
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(key(r), (counts.get(key(r)) ?? 0) + 1);
+  return rows.map((r) => {
+    const duplicate = (counts.get(key(r)) ?? 0) > 1;
+    return duplicate === r.duplicate ? r : { ...r, duplicate };
+  });
+}
+
+export function buildRows(products: ProductKnowledge[]): ReviewRow[] {
+  const rows = products.map((p): ReviewRow => {
+    const suggestedName = normalise(p.name);
+    const status = statusFor(p.name, suggestedName);
+    return {
+      slug: p.slug,
+      originalName: p.name,
+      // Over-long suggestions keep the original name.
+      suggestedName: status === "too_long" ? p.name : suggestedName,
+      productType: p.product_type,
+      status,
+      duplicate: false,
+      ticked: status === "changed",
+    };
+  });
+  return markDuplicates(rows);
+}
+
+export function editSuggestion(rows: ReviewRow[], slug: string, value: string): ReviewRow[] {
+  const next = rows.map((r) => {
+    if (r.slug !== slug) return r;
+    const status = statusFor(r.originalName, value);
+    const ticked = status === "changed" && (r.status !== "changed" || r.ticked);
+    return { ...r, suggestedName: value, status, ticked };
+  });
+  return markDuplicates(next);
+}
+
+export const isTickable = (r: ReviewRow) => r.status === "changed";

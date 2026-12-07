@@ -1,0 +1,5 @@
+/* Utilities only: the host already provides preflight and base styles.
+   Theme values are inlined so the plug never redefines the host's CSS variables. */
+@import "tailwindcss/theme.css" layer(theme) theme(reference inline);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./";

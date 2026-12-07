@@ -1,0 +1,127 @@
+{
+  "page": {
+    "title": "Normalise product names",
+    "subtitle": "Product knowledge owned by {{facility}}. Instance-wide products are not included.",
+    "loading": "Loading facility…"
+  },
+  "notice": {
+    "read_only": {
+      "title": "Preview only",
+      "body": "You can scan and review suggestions, but renaming needs the Facility Admin or Admin role in this facility's root organisation."
+    },
+    "no_read": {
+      "title": "No access",
+      "body": "You don't have permission to view product knowledge in this facility."
+    },
+    "session_expired": {
+      "title": "Session expired",
+      "body": "Your CARE session has expired. Reload the page and sign in again."
+    }
+  },
+  "scan": {
+    "intro": "Scan this facility's product knowledge to get a suggested clean-up for every name. Nothing is saved until you review and apply.",
+    "button": "Scan products",
+    "scanning": "Scanning…",
+    "progress": "Loaded {{loaded}} of {{total}}"
+  },
+  "counts": {
+    "total_one": "{{count}} product",
+    "total_other": "{{count}} products",
+    "changed_one": "{{count}} suggested change",
+    "changed_other": "{{count}} suggested changes",
+    "duplicates_one": "{{count}} possible duplicate",
+    "duplicates_other": "{{count}} possible duplicates",
+    "ticked_one": "{{count}} selected",
+    "ticked_other": "{{count}} selected"
+  },
+  "filter": {
+    "label": "Show",
+    "all": "All",
+    "changed": "Changed only",
+    "duplicates": "Possible duplicates"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search current or suggested name"
+  },
+  "actions": {
+    "select_all_changed": "Select all changed",
+    "clear": "Clear",
+    "scan_again": "Scan again",
+    "apply_one": "Apply {{count}} rename",
+    "apply_other": "Apply {{count}} renames"
+  },
+  "table": {
+    "apply": "Apply",
+    "current_name": "Current name",
+    "suggested_name": "Suggested name",
+    "product_type": "Type",
+    "status": "Status",
+    "flags": "Flags",
+    "empty": "No products match.",
+    "tick_label": "Rename {{name}}",
+    "edit_label": "Suggested name for {{name}}",
+    "show_more": "Showing {{shown}} of {{total}}. Show more"
+  },
+  "product_type": {
+    "medication": "Medication",
+    "consumable": "Consumable",
+    "nutritional_product": "Nutritional product"
+  },
+  "status": {
+    "no_change": "No change",
+    "changed": "Changed",
+    "too_long": "Too long (max 255)",
+    "empty": "Name required"
+  },
+  "flag": {
+    "possible_duplicate": "Possible duplicate"
+  },
+  "confirm": {
+    "title": "Rename products?",
+    "body_one": "{{count}} product in {{facility}} will be renamed. Each old name is kept as an alternate name, so searches by the old name still work.",
+    "body_other": "{{count}} products in {{facility}} will be renamed. Each old name is kept as an alternate name, so searches by the old name still work.",
+    "cancel": "Cancel",
+    "apply_one": "Rename {{count}} product",
+    "apply_other": "Rename {{count}} products"
+  },
+  "apply": {
+    "progress": "Renaming… {{done}} of {{total}}",
+    "progress_label": "Rename progress",
+    "cancelling": "Cancelling. Waiting for requests already sent…",
+    "cancel": "Cancel"
+  },
+  "report": {
+    "title": "Results",
+    "updated_one": "{{count}} updated",
+    "updated_other": "{{count}} updated",
+    "skipped_changed_one": "{{count}} skipped (changed since scan)",
+    "skipped_changed_other": "{{count}} skipped (changed since scan)",
+    "skipped_not_found_one": "{{count}} skipped (no longer exists)",
+    "skipped_not_found_other": "{{count}} skipped (no longer exist)",
+    "failed_one": "{{count}} failed",
+    "failed_other": "{{count}} failed",
+    "cancelled_one": "{{count}} not started",
+    "cancelled_other": "{{count}} not started",
+    "dropped_one": "For {{count}} product the old name could not be kept as an alternate name (alternate names are full).",
+    "dropped_other": "For {{count}} products the old name could not be kept as an alternate name (alternate names are full).",
+    "result": "Result",
+    "message": "Details",
+    "download_csv": "Download CSV"
+  },
+  "outcome": {
+    "updated": "Updated",
+    "skipped_changed": "Skipped: changed since scan",
+    "skipped_not_found": "Skipped: no longer exists",
+    "failed": "Failed",
+    "cancelled": "Not started"
+  },
+  "error": {
+    "validation": "The server rejected the request.",
+    "session_expired": "Your session has expired. Reload CARE.",
+    "forbidden": "You don't have permission to do this.",
+    "not_found": "This record no longer exists.",
+    "network": "Couldn't reach the CARE server. Check your connection.",
+    "other": "Something went wrong. Try again."
+  }
+}
