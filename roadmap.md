@@ -14,6 +14,7 @@
 
 - [x] GitHub repo: `egovhealthcare/care_product_normaliser_fe` (public)
 - Decide on hosting (GitHub Pages / Cloudflare Pages / `*.ohc.network`, all allowed by the GCP CSP). Ask before publishing.
+- [x] Install guide for new instances in README (D40); GitHub Pages needs `localPath` in meta (D41)
 - Enable per environment through Admin → Apps (`REACT_ENABLED_APPS` is empty in deploy-states).
 - Standards-based rules (D35):
   - [x] `mL` (UCUM/ISMP), `cc` → `mL`, trailing-zero warning (ISMP)

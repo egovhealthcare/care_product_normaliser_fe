@@ -1,0 +1,9 @@
+# CARE loads remoteEntry.js, its chunks, CSS and locale files cross-origin.
+# Honoured by Cloudflare Pages and Netlify (GitHub Pages already sends CORS headers).
+/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: *
+
+/assets/remoteEntry.js
+  Cache-Control: no-cache

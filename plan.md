@@ -28,6 +28,7 @@ Build plan for `care_product_normaliser_fe` (v1), from the handover dated 2026-1
 | 20 | E2E fixes (preload 404s, read-only pre-selection, visible whitespace diff) + `e2e/` scripts | Done, pushed | D28–D32. Unit tests: 214 passing. |
 | 21 | Standards-based rules, batch 1: `mL`, `cc` → `mL`, trailing-zero warning | Done, pushed | D33–D35. Unit tests: 233 passing. Checked in the local stack (flag, filter, plan line, 0 console errors). Full E2E not re-run. |
 | 22 | SNOMED CT dose forms: generated term list, phrase rewrite + aliases, SNOMED-validated abbreviation targets | Done, pushed | D36–D39. Sentence case confirmed. Unit tests: 350 passing. Staging: 1,579 unique names change (was 1,540), invariants hold. Full E2E not re-run. |
+| 23 | README: how it works, add to a new instance, use, undo, troubleshooting; `public/_headers` for CORS | Done, pushed | D40–D41. Sub-path install with `localPath` verified against the local stack. |
 
 ## Acceptance criteria status (handover §7)
 
