@@ -107,7 +107,7 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
       const products = await listFacilityProducts(facilityId, (loaded, total) =>
         setScanProgress({ loaded, total }),
       );
-      setRows(buildRows(products));
+      setRows(buildRows(products, canWrite));
       setFilter("all");
       setSearch("");
       setVisible(PAGE_STEP);

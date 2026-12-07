@@ -19,29 +19,34 @@ Build plan for `care_product_normaliser_fe` (v1), from the handover dated 2026-1
 | 11 | i18n: all strings in `public/locale/en.json` | Done | Namespace `care_product_normaliser_fe`. |
 | 12 | Manifest: route + facility nav item | Done | `/facility/:facilityId/normalise_product_names`. |
 | 13 | Build to `dist/assets/remoteEntry.js`; lint + typecheck clean | Done | Verified CSS is linked by the remote entry. |
-| 14 | Seed script for local messy data | Written, **not run** | `scripts/seed-messy-products.ts`. No local backend available yet. |
-| 15 | Local end-to-end run (backend :9000, care_fe :4000, plug :4173, Admin → Apps) | **Blocked** | No local stack on this machine: no Postgres/Redis, no `care/.venv`, no `care_fe/node_modules`, Docker daemon not running. Needs requester go-ahead because setup writes into `~/Projects/care` (`.env`) and `~/Projects/care_fe`. |
-| 16 | Acceptance criteria walk-through (§7) | Pending | Depends on step 15. |
+| 14 | Seed script for local messy data | Done | Ran against the local backend: 30 messy rows + 1 instance-wide + 1 other-facility row. |
+| 15 | Local end-to-end run (backend :9000, care_fe :4000, plug :4173) | Done | D26–D27. Setup steps in `e2e/README.md`. |
+| 16 | Acceptance criteria walk-through (§7) | Done | Playwright: main flow 33/33, cancel 7/7. Fixed 3 issues found (D28–D30). |
 | 17 | Requester review of rule defaults (D7–D12) | Pending | |
 | 18 | Create public repo `egovhealthcare/care_product_normaliser_fe` and push | Done | D22. |
 | 19 | Plan step before apply: highlighted diff column, plan view (`~ old → new`, alternate-name outcome, untouched fields), plan CSV download | Done, pushed | D23–D25. `src/lib/diff.ts`, `src/lib/plan.ts`, `src/components/DiffText.tsx`, `src/components/PlanView.tsx`. Tests: 213 passing. |
+| 20 | E2E fixes (preload 404s, read-only pre-selection, visible whitespace diff) + `e2e/` scripts | Done, pushed | D28–D32. Unit tests: 214 passing. |
 
 ## Acceptance criteria status (handover §7)
 
+Verified 2026-12-07 with `e2e/run.mjs` (33/33) and `e2e/cancel.mjs` (7/7) against care_fe 3.0.5 and backend `3.0` (`addaf5b`).
+
 | Criterion | Status |
 |---|---|
-| Builds to `dist/assets/remoteEntry.js`, loads in care_fe 3.0.5 via Admin → Apps without console errors | Build ✅ · Load in host ⏳ (step 15) |
-| Sidebar item opens `/facility/<id>/normalise_product_names` | ⏳ |
-| Scan returns only the facility's own entries | Logic ✅ (backend filter + client filter; staging confirms) · E2E ⏳ |
-| §4.4 table + 4 invariants in unit tests; `npm test` passes | ✅ (two expectations changed per D7) |
-| Duplicates flagged; >255 rows not tickable | ✅ unit-tested |
-| Fac-admin apply updates ticked rows only; old name stored as `original_name` | Logic ✅ unit-tested · E2E ⏳ |
-| `alternate_names=<old name>` still finds renamed product | ⏳ |
-| Slug, category, code, base unit, status, definitional unchanged | Payload ✅ (minimal PUT) · E2E ⏳ |
-| Row edited elsewhere is skipped as "changed since scan" | Logic ✅ unit-tested · E2E ⏳ |
-| `care-nurse`: Scan works, Apply disabled with reason | UI ✅ · E2E ⏳ |
-| Cancel stops new requests; report/CSV accurate | Logic ✅ unit-tested · E2E ⏳ |
+| Builds to `dist/assets/remoteEntry.js`, loads in care_fe 3.0.5 via plug config without console errors | ✅ (after D28) |
+| Sidebar item opens `/facility/<id>/normalise_product_names` | ✅ |
+| Scan returns only the facility's own entries | ✅ 30 = API count; instance-wide and other-facility seed rows absent |
+| §4.4 table + 4 invariants in unit tests; `npm test` passes | ✅ 214 tests (two expectations changed per D7) |
+| Duplicates flagged; >255 rows not tickable | ✅ |
+| Fac-admin apply updates ticked rows only; old name stored as `original_name` | ✅ 24 updated, unticked row untouched, no rows outside the plan changed |
+| `alternate_names=<old name>` still finds renamed product | ✅ every updated row |
+| Slug, category, code, base unit, status, definitional unchanged | ✅ before/after GET comparison |
+| Row edited elsewhere is skipped as "changed since scan" | ✅ |
+| `care-nurse`: Scan works, Apply disabled with reason | ✅ ("Preview only" notice, nothing pre-selected) |
+| Cancel stops new requests; report/CSV accurate | ✅ 0 new rows after Cancel; 8 updated + 22 not started = 30; backend changed exactly 8 |
 | All strings in `en.json`; lint + typecheck clean | ✅ |
+
+Not covered by automation: the `beforeunload` warning (browsers suppress it in headless runs), and registering through the Admin → Apps form by hand (the test uses the same API endpoint instead, D27).
 
 ## How to run
 

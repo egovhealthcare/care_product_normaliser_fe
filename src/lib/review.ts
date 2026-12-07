@@ -34,7 +34,8 @@ export function markDuplicates(rows: ReviewRow[]): ReviewRow[] {
   });
 }
 
-export function buildRows(products: ProductKnowledge[]): ReviewRow[] {
+/** `tick`: pre-select changed rows (false for users who can't apply). */
+export function buildRows(products: ProductKnowledge[], tick = true): ReviewRow[] {
   const rows = products.map((p): ReviewRow => {
     const suggestedName = normalise(p.name);
     const status = statusFor(p.name, suggestedName);
@@ -47,7 +48,7 @@ export function buildRows(products: ProductKnowledge[]): ReviewRow[] {
       names: p.names ?? [],
       status,
       duplicate: false,
-      ticked: status === "changed",
+      ticked: tick && status === "changed",
     };
   });
   return markDuplicates(rows);

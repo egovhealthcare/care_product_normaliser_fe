@@ -28,7 +28,8 @@ export default defineConfig({
     target: "esnext",
     minify: true,
     cssCodeSplit: false,
-    modulePreload: { polyfill: false },
+    // Preload paths resolve against the host origin, not this remote, so 404.
+    modulePreload: false,
     rollupOptions: {
       input: { main: "./src/main.ts" },
       output: {

@@ -1,0 +1,50 @@
+// Cancel test: slow each PUT so Cancel lands mid-run, then verify report == backend.
+import { chromium } from "playwright";
+const [FAC, OUT] = process.argv.slice(2);
+const API = "http://127.0.0.1:9000", FE = "http://localhost:4000";
+const res = [];
+const check = (n, ok, d = "") => { res.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${n}${d ? `  — ${d}` : ""}`); };
+const call = async (m, p, t, b) => { const r = await fetch(API + p, { method: m, headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); return r.json(); };
+const fa = await call("POST", "/api/v1/auth/login/", null, { username: "care-fac-admin", password: "Ohcn@123" });
+const admin = (await call("POST", "/api/v1/auth/login/", null, { username: "admin", password: "admin" })).access;
+const snapshot = async () => Object.fromEntries((await call("GET", `/api/v1/product_knowledge/?facility=${FAC}&limit=200`, admin)).results.map((p) => [p.slug, p.name]));
+const before = await snapshot();
+
+const b = await chromium.launch(); const ctx = await b.newContext({ acceptDownloads: true }); const page = await ctx.newPage();
+let puts = 0, putsAfterCancel = 0, readsAfterCancel = 0, cancelled = false;
+await page.route("**/api/v1/product_knowledge/**", async (route) => {
+  const isRead = route.request().method() === "GET" && /product_knowledge\/[^/?]+\/$/.test(new URL(route.request().url()).pathname);
+  if (isRead && cancelled) readsAfterCancel++;
+  if (route.request().method() === "PUT") { puts++; if (cancelled) putsAfterCancel++; await new Promise((r) => setTimeout(r, 1500)); }
+  await route.continue();
+});
+await page.goto(FE + "/");
+await page.evaluate(({ access, refresh }) => { localStorage.setItem("care_access_token", access); localStorage.setItem("care_refresh_token", refresh); }, fa);
+await page.goto(`${FE}/facility/${FAC}/normalise_product_names`);
+await page.getByRole("button", { name: "Scan products" }).click();
+await page.getByRole("table").first().waitFor();
+await page.getByRole("button", { name: /^Review plan/ }).click();
+const planned = Number((await page.getByText(/^Plan: /).textContent()).match(/Plan: (\d+)/)[1]);
+await page.getByRole("button", { name: /^Apply plan/ }).click();
+await page.getByText(/Renaming… [3-9] of/).waitFor({ timeout: 60000 });
+const inFlightAtCancel = puts;
+cancelled = true;
+await page.getByRole("button", { name: "Cancel" }).click();
+check("cancelling state shown", await page.getByText(/Cancelling/).isVisible());
+await page.getByRole("heading", { name: "Results" }).waitFor({ timeout: 60000 });
+const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
+await dl.saveAs(`${OUT}/cancel-report.csv`);
+const lines = (await (await import("fs")).promises.readFile(`${OUT}/cancel-report.csv`, "utf8")).trim().split(/\r\n/).slice(1);
+const updated = lines.filter((l) => /,updated,[^,]*$/.test(l)).length;
+const notStarted = lines.filter((l) => /,cancelled,[^,]*$/.test(l)).length;
+const after = await snapshot();
+const changed = Object.keys(before).filter((s) => before[s] !== after[s]).length;
+check("plan had rows to cancel", planned >= 10, `${planned} planned`);
+check("no new rows started after Cancel (no fresh reads)", readsAfterCancel === 0, `${readsAfterCancel} reads after cancel`);
+check("only in-flight rows finished after Cancel (≤4 PUTs)", putsAfterCancel <= 4, `${putsAfterCancel} PUTs after cancel; ${inFlightAtCancel} before`);
+check("some rows not started", notStarted > 0, `${notStarted} not started`);
+check("report covers every planned row", updated + notStarted === planned && lines.length === planned, `${updated} updated + ${notStarted} not started vs ${planned}`);
+check("backend changes == rows reported updated", changed === updated, `backend changed ${changed}, report updated ${updated}`);
+await page.screenshot({ path: `${OUT}/cancel.png`, fullPage: true });
+await b.close();
+console.log(`\n${res.filter(Boolean).length}/${res.length} cancel checks passed`);

@@ -38,3 +38,10 @@ describe("editSuggestion", () => {
     expect(rows[0]).toMatchObject({ status: "changed", ticked: true });
   });
 });
+
+describe("buildRows for read-only users", () => {
+  it("does not pre-select changed rows", () => {
+    const rows = buildRows([pk("a", "PARACETAMOL 500MG TAB")], false);
+    expect(rows[0]).toMatchObject({ status: "changed", ticked: false });
+  });
+});
