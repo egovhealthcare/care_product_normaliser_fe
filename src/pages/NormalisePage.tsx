@@ -10,16 +10,18 @@ import {
 } from "@/api/productKnowledge";
 import ApplyProgress from "@/components/ApplyProgress";
 import PermissionNotice from "@/components/PermissionNotice";
+import PlanView from "@/components/PlanView";
 import ReviewTable from "@/components/ReviewTable";
 import { usePlugTranslation } from "@/i18n";
 import { applyRenames, type ApplyApi, type ApplyResult } from "@/lib/apply";
-import { downloadCsv, reportCsv } from "@/lib/csv";
+import { downloadCsv, planCsv, reportCsv } from "@/lib/csv";
+import { buildPlan, type PlanItem } from "@/lib/plan";
 import { buildRows, editSuggestion, isTickable, type ReviewRow } from "@/lib/review";
 import type { Facility } from "@/types/productKnowledge";
 
 import "@/style.css";
 
-type Phase = "idle" | "scanning" | "review" | "applying" | "report";
+type Phase = "idle" | "scanning" | "review" | "plan" | "applying" | "report";
 type Filter = "all" | "changed" | "duplicates";
 
 const PAGE_STEP = 200;
@@ -51,8 +53,8 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
   const [results, setResults] = useState<ApplyResult[]>([]);
   const [applyTotal, setApplyTotal] = useState(0);
   const [cancelling, setCancelling] = useState(false);
+  const [plan, setPlan] = useState<PlanItem[]>([]);
   const cancelRef = useRef(false);
-  const confirmRef = useRef<HTMLDialogElement>(null);
 
   const noteApiError = (e: unknown) => {
     if (e instanceof ApiError && e.kind === "session_expired") setSessionExpired(true);
@@ -146,11 +148,14 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
   const clearTicks = () =>
     setRows((rs) => rs.map((r) => (r.ticked ? { ...r, ticked: false } : r)));
 
+  const showPlan = () => {
+    setPlan(buildPlan(rows));
+    setPhase("plan");
+  };
+
+  // Runs exactly the frozen plan, not the (editable) review rows.
   const apply = async () => {
-    confirmRef.current?.close();
-    const jobs = rows
-      .filter((r) => r.ticked && isTickable(r))
-      .map((r) => ({ slug: r.slug, oldName: r.originalName, newName: r.suggestedName.trim() }));
+    const jobs = plan.map(({ slug, oldName, newName }) => ({ slug, oldName, newName }));
     cancelRef.current = false;
     setCancelling(false);
     setResults([]);
@@ -285,9 +290,9 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
               className={primaryButton}
               disabled={!canWrite || counts.ticked === 0 || sessionExpired}
               title={canWrite ? undefined : t("notice.read_only.body")}
-              onClick={() => confirmRef.current?.showModal()}
+              onClick={showPlan}
             >
-              {t("actions.apply", { count: counts.ticked })}
+              {t("actions.review_plan", { count: counts.ticked })}
             </button>
           </div>
 
@@ -307,6 +312,18 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
             </button>
           )}
         </section>
+      )}
+
+      {phase === "plan" && (
+        <PlanView
+          plan={plan}
+          facilityName={facility?.name ?? ""}
+          onBack={() => setPhase("review")}
+          onDownload={() =>
+            downloadCsv(`product-name-normalisation-plan-${facilityId}.csv`, planCsv(plan))
+          }
+          onApply={apply}
+        />
       )}
 
       {phase === "applying" && (
@@ -372,26 +389,6 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
         </section>
       )}
 
-      <dialog
-        ref={confirmRef}
-        aria-labelledby="pn-confirm-title"
-        className="m-auto max-w-md rounded-lg p-6 shadow-xl backdrop:bg-black/40"
-      >
-        <h2 id="pn-confirm-title" className="text-lg font-semibold text-gray-900">
-          {t("confirm.title")}
-        </h2>
-        <p className="mt-2 text-sm text-gray-700">
-          {t("confirm.body", { count: counts.ticked, facility: facility?.name ?? "" })}
-        </p>
-        <div className="mt-6 flex justify-end gap-3">
-          <button type="button" className={secondaryButton} onClick={() => confirmRef.current?.close()}>
-            {t("confirm.cancel")}
-          </button>
-          <button type="button" className={primaryButton} onClick={apply}>
-            {t("confirm.apply", { count: counts.ticked })}
-          </button>
-        </div>
-      </dialog>
     </div>
   );
 }

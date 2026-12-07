@@ -26,6 +26,9 @@ Log of decisions for `care_product_normaliser_fe`. Newest last. Each entry: what
 | D20 | 2026-12-07 | Added an `empty` row status (edited to blank): not tickable. | Handover §4.3 asks to validate non-empty edits. | Agent | Decided |
 | D21 | 2026-12-07 | Seed script refuses any non-localhost `--api`. | Handover §6/§9: local backend only. | Agent | Decided |
 | D22 | 2026-12-07 | Public GitHub repo `egovhealthcare/care_product_normaliser_fe`; initial code pushed to `main`. Staging superuser username removed from this file first. | Requester asked for a new public repo in egovhealthcare (supersedes "local only" in D5). | Requester | Done |
+| D23 | 2026-12-07 | Terraform-style **plan step** replaces the count-only confirm dialog. Apply runs the frozen plan snapshot, not the editable review rows. Shows `~ old → new`, the exact `name` change, the alternate-name outcome, a summary (`N to rename, M alternate names to add, 0 to delete`) and which fields are untouched. | Requester wants to see the exact changes before applying, like `terraform plan`. | Requester | Decided |
+| D24 | 2026-12-07 | Token-level diff (LCS over letter/digit/space/punctuation tokens) with `<del>`/`<ins>` highlighting, shown in a new "Changes" column and in the plan. Screen-reader prefixes "removed:"/"added:". | Character-level diffs are noisy for case changes; token-level reads like `500~~MG~~ mg`. | Agent | Decided |
+| D25 | 2026-12-07 | "Download plan (CSV)" before applying: `slug, product_type, old_name, new_name, alternate_name` (`added`/`already_present`/`dropped`). The plan and the apply loop share `namesAfterRename()`, so the plan's alternate-name outcome matches what apply sends (apply recomputes it from a fresh read). | Lets someone else review the plan before it runs. | Requester | Decided |
 
 ## Staging analysis summary (D6)
 

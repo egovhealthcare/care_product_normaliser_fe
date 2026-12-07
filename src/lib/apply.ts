@@ -36,6 +36,22 @@ export const NAMES_CACHE_LIMIT = 2000;
 export const cacheLength = (name: string, names: ProductName[]) =>
   name.length + 1 + names.reduce((sum, n) => sum + n.name.length + 2, 0);
 
+/** What happens to the old name: added as original_name, already there, or dropped (cache full). */
+export type AlternateNameChange = "added" | "already_present" | "dropped";
+
+/** Alternate names to send with a rename. Shared by the plan and the apply loop. */
+export function namesAfterRename(
+  oldName: string,
+  names: ProductName[],
+  newName: string,
+): { names: ProductName[]; alternateName: AlternateNameChange } {
+  if (names.some((n) => n.name === oldName)) return { names, alternateName: "already_present" };
+  const candidate: ProductName[] = [...names, { name_type: "original_name", name: oldName }];
+  return cacheLength(newName, candidate) <= NAMES_CACHE_LIMIT
+    ? { names: candidate, alternateName: "added" }
+    : { names, alternateName: "dropped" };
+}
+
 const errorMessage = (e: unknown) =>
   e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
 
@@ -53,13 +69,8 @@ async function renameOne(job: RenameJob, api: ApplyApi): Promise<ApplyResult> {
     return { ...job, outcome: "skipped_changed", message: `current name: ${fresh.name}` };
   }
 
-  let names = fresh.names ?? [];
-  let originalNameDropped = false;
-  if (!names.some((n) => n.name === fresh.name)) {
-    const candidate: ProductName[] = [...names, { name_type: "original_name", name: fresh.name }];
-    if (cacheLength(job.newName, candidate) <= NAMES_CACHE_LIMIT) names = candidate;
-    else originalNameDropped = true;
-  }
+  const { names, alternateName } = namesAfterRename(fresh.name, fresh.names ?? [], job.newName);
+  const originalNameDropped = alternateName === "dropped";
 
   await api.renameProduct(job.slug, {
     status: fresh.status,

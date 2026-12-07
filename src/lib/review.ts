@@ -1,6 +1,6 @@
 import { MAX_NAME_LENGTH } from "@/normalise/rules";
 import { normalise } from "@/normalise/normalise";
-import type { ProductKnowledge } from "@/types/productKnowledge";
+import type { ProductKnowledge, ProductName } from "@/types/productKnowledge";
 
 export type RowStatus = "no_change" | "changed" | "too_long" | "empty";
 
@@ -9,6 +9,8 @@ export interface ReviewRow {
   originalName: string;
   suggestedName: string;
   productType: string;
+  /** Alternate names as scanned; the apply loop re-reads them fresh. */
+  names: ProductName[];
   status: RowStatus;
   duplicate: boolean;
   ticked: boolean;
@@ -42,6 +44,7 @@ export function buildRows(products: ProductKnowledge[]): ReviewRow[] {
       // Over-long suggestions keep the original name.
       suggestedName: status === "too_long" ? p.name : suggestedName,
       productType: p.product_type,
+      names: p.names ?? [],
       status,
       duplicate: false,
       ticked: status === "changed",

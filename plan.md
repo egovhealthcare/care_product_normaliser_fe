@@ -10,12 +10,12 @@ Build plan for `care_product_normaliser_fe` (v1), from the handover dated 2026-1
 | 2 | Read-only staging analysis to tune rules | Done | Summary in `decisions.md`. |
 | 3 | Scaffold repo: Vite 7, React 19, TS, Tailwind 4, federation, Vitest, ESLint | Done | D13–D16. Pushed to GitHub (D22). |
 | 4 | `normalise/` pure function + `rules.ts` | Done | §4.4 pipeline plus staging-driven additions (D7–D12). |
-| 5 | Unit tests: handover table, 23 staging names, edge cases, 4 invariants | Done | `npm test`: 206 passing. |
+| 5 | Unit tests: handover table, 23 staging names, edge cases, 4 invariants | Done | `npm test`: 213 passing (incl. diff + plan). |
 | 6 | API client + product knowledge endpoints | Done | `src/api/`. Token read per request. Error kinds mapped. |
 | 7 | Review model (status, duplicates, edits) + tests | Done | `src/lib/review.ts`. |
 | 8 | Apply loop (4 workers, fresh GET, minimal PUT, cancel) + tests | Done | `src/lib/apply.ts`. |
 | 9 | CSV report | Done | `src/lib/csv.ts`. Columns `slug, old_name, new_name, result, message`. |
-| 10 | UI: page, review table, progress, notices, confirm dialog, `beforeunload` | Done | `src/pages/NormalisePage.tsx`, `src/components/`. |
+| 10 | UI: page, review table, progress, notices, `beforeunload` (confirm dialog replaced by plan step, D23) | Done | `src/pages/NormalisePage.tsx`, `src/components/`. |
 | 11 | i18n: all strings in `public/locale/en.json` | Done | Namespace `care_product_normaliser_fe`. |
 | 12 | Manifest: route + facility nav item | Done | `/facility/:facilityId/normalise_product_names`. |
 | 13 | Build to `dist/assets/remoteEntry.js`; lint + typecheck clean | Done | Verified CSS is linked by the remote entry. |
@@ -24,6 +24,7 @@ Build plan for `care_product_normaliser_fe` (v1), from the handover dated 2026-1
 | 16 | Acceptance criteria walk-through (§7) | Pending | Depends on step 15. |
 | 17 | Requester review of rule defaults (D7–D12) | Pending | |
 | 18 | Create public repo `egovhealthcare/care_product_normaliser_fe` and push | Done | D22. |
+| 19 | Plan step before apply: highlighted diff column, plan view (`~ old → new`, alternate-name outcome, untouched fields), plan CSV download | Done, pushed | D23–D25. `src/lib/diff.ts`, `src/lib/plan.ts`, `src/components/DiffText.tsx`, `src/components/PlanView.tsx`. Tests: 213 passing. |
 
 ## Acceptance criteria status (handover §7)
 

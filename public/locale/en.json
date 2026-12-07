@@ -48,8 +48,8 @@
     "select_all_changed": "Select all changed",
     "clear": "Clear",
     "scan_again": "Scan again",
-    "apply_one": "Apply {{count}} rename",
-    "apply_other": "Apply {{count}} renames"
+    "review_plan_one": "Review plan ({{count}} rename)",
+    "review_plan_other": "Review plan ({{count}} renames)"
   },
   "table": {
     "apply": "Apply",
@@ -61,7 +61,8 @@
     "empty": "No products match.",
     "tick_label": "Rename {{name}}",
     "edit_label": "Suggested name for {{name}}",
-    "show_more": "Showing {{shown}} of {{total}}. Show more"
+    "show_more": "Showing {{shown}} of {{total}}. Show more",
+    "changes": "Changes"
   },
   "product_type": {
     "medication": "Medication",
@@ -76,14 +77,6 @@
   },
   "flag": {
     "possible_duplicate": "Possible duplicate"
-  },
-  "confirm": {
-    "title": "Rename products?",
-    "body_one": "{{count}} product in {{facility}} will be renamed. Each old name is kept as an alternate name, so searches by the old name still work.",
-    "body_other": "{{count}} products in {{facility}} will be renamed. Each old name is kept as an alternate name, so searches by the old name still work.",
-    "cancel": "Cancel",
-    "apply_one": "Rename {{count}} product",
-    "apply_other": "Rename {{count}} products"
   },
   "apply": {
     "progress": "Renaming… {{done}} of {{total}}",
@@ -123,5 +116,26 @@
     "not_found": "This record no longer exists.",
     "network": "Couldn't reach the CARE server. Check your connection.",
     "other": "Something went wrong. Try again."
+  },
+  "diff": {
+    "removed": "removed:",
+    "added": "added:"
+  },
+  "plan": {
+    "title": "Plan",
+    "intro": "Review exactly what will change in {{facility}}. Only the renames listed here will run when you apply.",
+    "summary": "Plan: {{rename}} to rename, {{alternate}} alternate names to add, {{delete}} to delete.",
+    "note_fields": "Only the name and alternate names change. Slug, category, code, base unit, status and definitional data are not modified.",
+    "note_fresh": "Each product is re-read just before it is renamed. Products changed since the scan are skipped, not overwritten.",
+    "note_dropped_one": "For {{count}} product the old name can't be kept as an alternate name because its alternate names are full.",
+    "note_dropped_other": "For {{count}} products the old name can't be kept as an alternate name because their alternate names are full.",
+    "name_line": "name: \"{{old}}\" → \"{{new}}\"",
+    "alt_added": "+ alternate name (original_name): \"{{name}}\"",
+    "alt_present": "old name is already an alternate name; alternate names unchanged",
+    "alt_dropped": "! old name not kept as an alternate name (alternate names full)",
+    "back": "Back to review",
+    "download_csv": "Download plan (CSV)",
+    "apply_one": "Apply plan ({{count}} rename)",
+    "apply_other": "Apply plan ({{count}} renames)"
   }
 }

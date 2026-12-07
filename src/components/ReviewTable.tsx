@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { usePlugTranslation } from "@/i18n";
 import { isTickable, type ReviewRow } from "@/lib/review";
 
+import DiffText from "./DiffText";
+
 const STATUS_TONE: Record<ReviewRow["status"], string> = {
   changed: "bg-green-50 text-green-800",
   no_change: "bg-gray-100 text-gray-700",
@@ -73,6 +75,7 @@ export default function ReviewTable({ rows, disabled, onToggle, onEdit }: Props)
             </th>
             <th scope="col" className="px-3 py-2">{t("table.current_name")}</th>
             <th scope="col" className="px-3 py-2">{t("table.suggested_name")}</th>
+            <th scope="col" className="px-3 py-2">{t("table.changes")}</th>
             <th scope="col" className="px-3 py-2">{t("table.product_type")}</th>
             <th scope="col" className="px-3 py-2">{t("table.status")}</th>
             <th scope="col" className="px-3 py-2">{t("table.flags")}</th>
@@ -98,6 +101,13 @@ export default function ReviewTable({ rows, disabled, onToggle, onEdit }: Props)
                   disabled={disabled}
                   onCommit={(value) => onEdit(row.slug, value)}
                 />
+              </td>
+              <td className="px-3 py-2 align-top text-gray-900">
+                {row.status === "changed" ? (
+                  <DiffText before={row.originalName} after={row.suggestedName.trim()} />
+                ) : (
+                  <span className="text-gray-400">—</span>
+                )}
               </td>
               <td className="px-3 py-2 align-top whitespace-nowrap text-gray-600">
                 {t(`product_type.${row.productType}`, { defaultValue: row.productType })}

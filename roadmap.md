@@ -6,6 +6,7 @@
 - [x] Review table: edit, tick, filter, search, duplicate flags
 - [x] Safe apply: fresh read, minimal PUT, old name kept as `original_name`, 4 workers, cancel
 - [x] Report + CSV
+- [x] Terraform-style plan before apply: highlighted diff, plan view, plan CSV
 - [ ] Local end-to-end verification against care_fe 3.0.5 + local backend (blocked: no local stack, see plan step 15)
 - [ ] Requester sign-off on rule defaults (`decisions.md` D7–D12)
 
