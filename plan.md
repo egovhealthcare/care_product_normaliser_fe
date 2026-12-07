@@ -26,6 +26,7 @@ Build plan for `care_product_normaliser_fe` (v1), from the handover dated 2026-1
 | 18 | Create public repo `egovhealthcare/care_product_normaliser_fe` and push | Done | D22. |
 | 19 | Plan step before apply: highlighted diff column, plan view (`~ old → new`, alternate-name outcome, untouched fields), plan CSV download | Done, pushed | D23–D25. `src/lib/diff.ts`, `src/lib/plan.ts`, `src/components/DiffText.tsx`, `src/components/PlanView.tsx`. Tests: 213 passing. |
 | 20 | E2E fixes (preload 404s, read-only pre-selection, visible whitespace diff) + `e2e/` scripts | Done, pushed | D28–D32. Unit tests: 214 passing. |
+| 21 | Standards-based rules, batch 1: `mL`, `cc` → `mL`, trailing-zero warning | Done, pushed | D33–D35. Unit tests: 233 passing. Checked in the local stack (flag, filter, plan line, 0 console errors). Full E2E not re-run. |
 
 ## Acceptance criteria status (handover §7)
 
@@ -36,7 +37,7 @@ Verified 2026-12-07 with `e2e/run.mjs` (33/33) and `e2e/cancel.mjs` (7/7) agains
 | Builds to `dist/assets/remoteEntry.js`, loads in care_fe 3.0.5 via plug config without console errors | ✅ (after D28) |
 | Sidebar item opens `/facility/<id>/normalise_product_names` | ✅ |
 | Scan returns only the facility's own entries | ✅ 30 = API count; instance-wide and other-facility seed rows absent |
-| §4.4 table + 4 invariants in unit tests; `npm test` passes | ✅ 214 tests (two expectations changed per D7) |
+| §4.4 table + 4 invariants in unit tests; `npm test` passes | ✅ 233 tests (two expectations changed per D7) |
 | Duplicates flagged; >255 rows not tickable | ✅ |
 | Fac-admin apply updates ticked rows only; old name stored as `original_name` | ✅ 24 updated, unticked row untouched, no rows outside the plan changed |
 | `alternate_names=<old name>` still finds renamed product | ✅ every updated row |

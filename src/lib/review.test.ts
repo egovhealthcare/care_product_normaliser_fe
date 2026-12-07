@@ -45,3 +45,13 @@ describe("buildRows for read-only users", () => {
     expect(rows[0]).toMatchObject({ status: "changed", ticked: false });
   });
 });
+
+describe("trailing-zero warning", () => {
+  it("flags the suggestion and follows edits", () => {
+    let rows = buildRows([pk("a", "WARFARIN 5.0MG TAB")]);
+    expect(rows[0].trailingZeros).toEqual(["5.0"]);
+    rows = editSuggestion(rows, "a", "Warfarin 5 mg Tablet");
+    expect(rows[0].trailingZeros).toEqual([]);
+    expect(rows[0].status).toBe("changed");
+  });
+});

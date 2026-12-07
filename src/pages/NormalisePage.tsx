@@ -22,7 +22,7 @@ import type { Facility } from "@/types/productKnowledge";
 import "@/style.css";
 
 type Phase = "idle" | "scanning" | "review" | "plan" | "applying" | "report";
-type Filter = "all" | "changed" | "duplicates";
+type Filter = "all" | "changed" | "duplicates" | "trailing_zero";
 
 const PAGE_STEP = 200;
 
@@ -124,6 +124,7 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
     return rows.filter((r) => {
       if (filter === "changed" && r.status !== "changed") return false;
       if (filter === "duplicates" && !r.duplicate) return false;
+      if (filter === "trailing_zero" && r.trailingZeros.length === 0) return false;
       if (!q) return true;
       return (
         r.originalName.toLowerCase().includes(q) || r.suggestedName.toLowerCase().includes(q)
@@ -137,6 +138,7 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
       changed: rows.filter((r) => r.status === "changed").length,
       ticked: rows.filter((r) => r.ticked).length,
       duplicates: rows.filter((r) => r.duplicate).length,
+      trailingZeros: rows.filter((r) => r.trailingZeros.length > 0).length,
     }),
     [rows],
   );
@@ -242,6 +244,11 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
             <span>{t("counts.total", { count: counts.total })}</span>
             <span>{t("counts.changed", { count: counts.changed })}</span>
             <span>{t("counts.duplicates", { count: counts.duplicates })}</span>
+            {counts.trailingZeros > 0 && (
+              <span className="text-amber-800">
+                {t("counts.trailing_zeros", { count: counts.trailingZeros })}
+              </span>
+            )}
             <span className="font-semibold text-gray-900">
               {t("counts.ticked", { count: counts.ticked })}
             </span>
@@ -256,11 +263,12 @@ export default function NormalisePage({ facilityId }: { facilityId: string }) {
                   setFilter(e.target.value as Filter);
                   setVisible(PAGE_STEP);
                 }}
-                className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm"
+                className="rounded-md border border-gray-300 bg-white py-1.5 pr-8 pl-2 text-sm"
               >
                 <option value="all">{t("filter.all")}</option>
                 <option value="changed">{t("filter.changed")}</option>
                 <option value="duplicates">{t("filter.duplicates")}</option>
+                <option value="trailing_zero">{t("filter.trailing_zero")}</option>
               </select>
             </label>
             <label className="flex grow flex-col gap-1 text-sm text-gray-700">

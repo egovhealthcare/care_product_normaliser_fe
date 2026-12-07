@@ -21,8 +21,15 @@ export function reportCsv(results: ApplyResult[]): string {
 
 export function planCsv(plan: PlanItem[]): string {
   return toCsv(
-    ["slug", "product_type", "old_name", "new_name", "alternate_name"],
-    plan.map((p) => [p.slug, p.productType, p.oldName, p.newName, p.alternateName]),
+    ["slug", "product_type", "old_name", "new_name", "alternate_name", "warnings"],
+    plan.map((p) => [
+      p.slug,
+      p.productType,
+      p.oldName,
+      p.newName,
+      p.alternateName,
+      p.trailingZeros.length ? `trailing zero: ${p.trailingZeros.join(" ")}` : "",
+    ]),
   );
 }
 

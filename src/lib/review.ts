@@ -1,5 +1,6 @@
 import { MAX_NAME_LENGTH } from "@/normalise/rules";
 import { normalise } from "@/normalise/normalise";
+import { trailingZeros } from "@/normalise/warnings";
 import type { ProductKnowledge, ProductName } from "@/types/productKnowledge";
 
 export type RowStatus = "no_change" | "changed" | "too_long" | "empty";
@@ -13,6 +14,8 @@ export interface ReviewRow {
   names: ProductName[];
   status: RowStatus;
   duplicate: boolean;
+  /** Numbers like "5.0" in the suggested name (ISMP: trailing zero). Warning only. */
+  trailingZeros: string[];
   ticked: boolean;
 }
 
@@ -37,17 +40,19 @@ export function markDuplicates(rows: ReviewRow[]): ReviewRow[] {
 /** `tick`: pre-select changed rows (false for users who can't apply). */
 export function buildRows(products: ProductKnowledge[], tick = true): ReviewRow[] {
   const rows = products.map((p): ReviewRow => {
-    const suggestedName = normalise(p.name);
-    const status = statusFor(p.name, suggestedName);
+    const normalised = normalise(p.name);
+    const status = statusFor(p.name, normalised);
+    // Over-long suggestions keep the original name.
+    const suggestedName = status === "too_long" ? p.name : normalised;
     return {
       slug: p.slug,
       originalName: p.name,
-      // Over-long suggestions keep the original name.
-      suggestedName: status === "too_long" ? p.name : suggestedName,
+      suggestedName,
       productType: p.product_type,
       names: p.names ?? [],
       status,
       duplicate: false,
+      trailingZeros: trailingZeros(suggestedName),
       ticked: tick && status === "changed",
     };
   });
@@ -59,7 +64,7 @@ export function editSuggestion(rows: ReviewRow[], slug: string, value: string): 
     if (r.slug !== slug) return r;
     const status = statusFor(r.originalName, value);
     const ticked = status === "changed" && (r.status !== "changed" || r.ticked);
-    return { ...r, suggestedName: value, status, ticked };
+    return { ...r, suggestedName: value, status, ticked, trailingZeros: trailingZeros(value) };
   });
   return markDuplicates(next);
 }

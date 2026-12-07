@@ -20,6 +20,7 @@ export default function PlanView({ plan, facilityName, onBack, onDownload, onApp
   const [visible, setVisible] = useState(PAGE_STEP);
   const added = plan.filter((p) => p.alternateName === "added").length;
   const dropped = plan.filter((p) => p.alternateName === "dropped").length;
+  const trailing = plan.filter((p) => p.trailingZeros.length > 0).length;
 
   return (
     <section className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4" aria-labelledby="pn-plan-title">
@@ -38,6 +39,9 @@ export default function PlanView({ plan, facilityName, onBack, onDownload, onApp
         <li>{t("plan.note_fields")}</li>
         <li>{t("plan.note_fresh")}</li>
         {dropped > 0 && <li className="text-amber-800">{t("plan.note_dropped", { count: dropped })}</li>}
+        {trailing > 0 && (
+          <li className="text-amber-800">{t("plan.note_trailing_zero", { count: trailing })}</li>
+        )}
       </ul>
 
       <ol className="divide-y divide-gray-100 rounded-lg border border-gray-200 font-mono text-sm">
@@ -63,6 +67,11 @@ export default function PlanView({ plan, facilityName, onBack, onDownload, onApp
                 <span className="text-amber-800">{t("plan.alt_dropped")}</span>
               )}
             </div>
+            {p.trailingZeros.length > 0 && (
+              <div className="pl-5 text-xs text-amber-800">
+                {t("plan.trailing_zero_line", { values: p.trailingZeros.join(", ") })}
+              </div>
+            )}
           </li>
         ))}
       </ol>

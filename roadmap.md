@@ -15,6 +15,12 @@
 - [x] GitHub repo: `egovhealthcare/care_product_normaliser_fe` (public)
 - Decide on hosting (GitHub Pages / Cloudflare Pages / `*.ohc.network`, all allowed by the GCP CSP). Ask before publishing.
 - Enable per environment through Admin → Apps (`REACT_ENABLED_APPS` is empty in deploy-states).
+- Standards-based rules (D35):
+  - [x] `mL` (UCUM/ISMP), `cc` → `mL`, trailing-zero warning (ISMP)
+  - [ ] Dosage-form targets from SNOMED CT dose forms (CARE's `dosage_form` valueset), e.g. `e/d` → Eye drops, `DT` → Dispersible tablet
+  - [ ] Decide on `IU` vs "international units" (ISMP)
+  - [ ] Check how many staging products have coded `definitional` data (dose form, strength); if enough, build names from it
+  - [ ] Spelling correction / drug-master matching via the NRCeS India Drug Extension (SNOMED affiliate licence)
 - Tune rules from the first real run's CSV. Candidates seen in staging:
   - `per milliliter` → `/ml` (D12)
   - `drop` vs `drops`, `e/d` → `Eye Drops`

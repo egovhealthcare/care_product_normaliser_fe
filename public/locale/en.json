@@ -32,13 +32,16 @@
     "duplicates_one": "{{count}} possible duplicate",
     "duplicates_other": "{{count}} possible duplicates",
     "ticked_one": "{{count}} selected",
-    "ticked_other": "{{count}} selected"
+    "ticked_other": "{{count}} selected",
+    "trailing_zeros_one": "{{count}} trailing-zero warning",
+    "trailing_zeros_other": "{{count}} trailing-zero warnings"
   },
   "filter": {
     "label": "Show",
     "all": "All",
     "changed": "Changed only",
-    "duplicates": "Possible duplicates"
+    "duplicates": "Possible duplicates",
+    "trailing_zero": "Trailing-zero warnings"
   },
   "search": {
     "label": "Search",
@@ -76,7 +79,9 @@
     "empty": "Name required"
   },
   "flag": {
-    "possible_duplicate": "Possible duplicate"
+    "possible_duplicate": "Possible duplicate",
+    "trailing_zero": "Trailing zero: {{values}}",
+    "trailing_zero_hint": "Write whole-number doses without a trailing zero (5.0 mg can be misread as 50 mg). Not changed automatically. Edit the name if it is a dose."
   },
   "apply": {
     "progress": "Renaming… {{done}} of {{total}}",
@@ -136,6 +141,9 @@
     "back": "Back to review",
     "download_csv": "Download plan (CSV)",
     "apply_one": "Apply plan ({{count}} rename)",
-    "apply_other": "Apply plan ({{count}} renames)"
+    "apply_other": "Apply plan ({{count}} renames)",
+    "note_trailing_zero_one": "{{count}} rename keeps a trailing zero (e.g. 5.0 mg). Check it isn't a dose that could be misread.",
+    "note_trailing_zero_other": "{{count}} renames keep a trailing zero (e.g. 5.0 mg). Check they aren't doses that could be misread.",
+    "trailing_zero_line": "! trailing zero: {{values}} (ISMP: write 5 mg, not 5.0 mg)"
   }
 }

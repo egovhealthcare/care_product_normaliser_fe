@@ -26,6 +26,7 @@ describe("buildPlan", () => {
         newName: "PCM Tablet 500 mg",
         productType: "medication",
         alternateName: "added",
+        trailingZeros: [],
       },
       {
         slug: "c",
@@ -33,7 +34,19 @@ describe("buildPlan", () => {
         newName: "Injection X",
         productType: "medication",
         alternateName: "already_present",
+        trailingZeros: [],
       },
     ]);
+  });
+});
+
+describe("buildPlan warnings", () => {
+  it("carries trailing-zero warnings into the plan and its CSV", async () => {
+    const { planCsv } = await import("./csv");
+    const plan = buildPlan(buildRows([pk("a", "WARFARIN 5.0MG TAB")]));
+    expect(plan[0]).toMatchObject({ newName: "Warfarin 5.0 mg Tablet", trailingZeros: ["5.0"] });
+    expect(planCsv(plan).split("\r\n")[1]).toBe(
+      "a,medication,WARFARIN 5.0MG TAB,Warfarin 5.0 mg Tablet,added,trailing zero: 5.0",
+    );
   });
 });

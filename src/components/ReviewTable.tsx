@@ -118,11 +118,21 @@ export default function ReviewTable({ rows, disabled, onToggle, onEdit }: Props)
                 </span>
               </td>
               <td className="px-3 py-2 align-top whitespace-nowrap">
-                {row.duplicate && (
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
-                    {t("flag.possible_duplicate")}
-                  </span>
-                )}
+                <div className="flex flex-col items-start gap-1">
+                  {row.duplicate && (
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                      {t("flag.possible_duplicate")}
+                    </span>
+                  )}
+                  {row.trailingZeros.length > 0 && (
+                    <span
+                      className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
+                      title={t("flag.trailing_zero_hint")}
+                    >
+                      {t("flag.trailing_zero", { values: row.trailingZeros.join(", ") })}
+                    </span>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

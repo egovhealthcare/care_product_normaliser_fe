@@ -22,11 +22,13 @@ export const UNIT_ALIASES: Record<string, string> = {
   grams: "g",
   kg: "kg",
   kgs: "kg",
-  ml: "ml",
-  milliliter: "ml",
-  milliliters: "ml",
-  millilitre: "ml",
-  millilitres: "ml",
+  // UCUM spelling; ISMP: use mL, never cc.
+  ml: "mL",
+  cc: "mL",
+  milliliter: "mL",
+  milliliters: "mL",
+  millilitre: "mL",
+  millilitres: "mL",
   l: "L",
   ltr: "L",
   litre: "L",
@@ -113,6 +115,13 @@ export const LOWERCASE_WORDS = new Set(["and", "of", "in", "with", "for", "per",
  * lower case are always re-cased.
  */
 export const RECASE_MIXED_CASE_NAMES = false;
+
+/**
+ * Trailing zero after a decimal point ("5.0 mg", "10.00"): ISMP error-prone
+ * dose designation (can be misread as 50). Flagged for review, never auto-fixed,
+ * because fixing would change digits.
+ */
+export const TRAILING_ZERO = /(?<![\d.])\d+\.0+(?![\d.])/g;
 
 /** Max length of `ProductKnowledge.name` in the backend. */
 export const MAX_NAME_LENGTH = 255;
