@@ -23,6 +23,9 @@ npm run seed -- --facility <FACILITY WITH PATIENTS id> --other-facility <SECONDA
 node e2e/run.mjs <facilityId> <otherFacilityId> <outDir>    # main flow (needs a clean DB + one seed)
 npm run seed -- --facility <id> --other-facility <id>       # fresh rows for the cancel test
 node e2e/cancel.mjs <facilityId> <outDir>
+
+# Host pages unchanged by the plug (page loads only; works against any CARE frontend)
+PLUG_DIST=dist node e2e/isolation.mjs http://localhost:4000/login
 ```
 
 `run.mjs` expects a freshly seeded facility. Reset with `docker compose -p care_pn ... down -v` and reload fixtures.

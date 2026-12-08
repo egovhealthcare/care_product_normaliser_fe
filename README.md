@@ -200,6 +200,13 @@ Deploy-states repos set `REACT_ENABLED_APPS=""`, so plugs are enabled at runtime
 1. Open any facility. The sidebar shows a new **Normalise product names** item, at the bottom when the sidebar is expanded.
 2. It opens `/facility/<facility id>/normalise_product_names`.
 3. The browser console shows no errors for `remoteEntry.js`, `assets/…` or `locale/en.json`.
+4. Other CARE pages look exactly as before. CARE loads the plug's stylesheet on every page (including
+   login), so the plug is built to touch nothing outside its own page; see
+   [Isolation](#isolation). To check a host page:
+
+   ```bash
+   npm run e2e:isolation -- https://<care-frontend>/login
+   ```
 
 To remove the plug, delete the config in **Admin → Apps**. Renames already applied stay.
 
@@ -246,6 +253,7 @@ throughout, because alternate names are searchable.
 
 | Symptom | Cause / fix |
 |---|---|
+| Other CARE pages look broken (e.g. blank login form) | The plug's CSS is leaking. Delete the plug config, then run `npm run build` (it fails on any unscoped CSS) and `npm run e2e:isolation`. |
 | No sidebar item | The plug config is missing or its `url` is wrong. Open the `url` in a browser; check the console for CORS or CSP errors. |
 | Page shows keys like `page.title` | The UI strings didn't load. Add `localPath` to the meta (sub-path hosting), and check that `locale/en.json` is served with CORS. |
 | "Preview only" | Your role can read but not rename product knowledge in the facility's root organisation. |
@@ -273,6 +281,25 @@ Use local data only:
 ```bash
 npm run seed -- --facility <uuid> --other-facility <uuid>   # refuses non-localhost backends
 ```
+
+### Isolation
+
+CARE injects the plug's stylesheet into every page as soon as the plug is registered, so the plug
+must not change anything outside its own page:
+
+- **CSS:** a PostCSS step in `vite.config.ts` prefixes every rule with `.care-pn-root`, and the
+  route renders inside `<div class="care-pn-root">`. Tailwind's global `@property` registrations
+  are removed; their defaults are set inside the root instead. No theme variables, preflight or
+  base styles are emitted.
+- **Build check:** `npm run build` runs `scripts/check-css-isolation.mjs`, which fails on any
+  unscoped selector, unlayered rule, new cascade layer or global at-rule (`@property`,
+  `@keyframes`, `@font-face`, `@import`…).
+- **Runtime check:** `npm run e2e:isolation -- <host-url>…` loads each host page with the plug
+  blocked and with it loaded, and compares the layout and computed styles of every element.
+  Set `PLUG_DIST=dist` to test a local build before deploying it. Page loads only.
+- **JS:** the plug only reads the CARE token and `CARE_API_URL`, writes no globals, adds a
+  `beforeunload` warning only while renames are being applied, and uses its own route and
+  i18n namespace.
 
 Browser end-to-end tests (Playwright) and the local stack setup are described in [`e2e/README.md`](e2e/README.md).
 

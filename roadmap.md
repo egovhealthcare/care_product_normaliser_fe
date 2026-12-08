@@ -9,7 +9,8 @@
 - [x] Terraform-style plan before apply: highlighted diff, plan view, plan CSV
 - [x] Local end-to-end verification against care_fe 3.0.5 + local backend `3.0` (E2E 33/33 + cancel 7/7)
 - [x] Hotfix: plug CSS scoped to its own page; it was breaking host pages on staging (D42)
-- [ ] Add a CI check that the built CSS has only `.care-pn-root` selectors
+- [x] Isolation guarantees: build-time CSS check, runtime host-page comparison, CI (D43)
+- [ ] Run `e2e:isolation` against logged-in host pages (facility, patient, pharmacy) on the local stack
 - [ ] Requester sign-off on rule defaults (`decisions.md` D7–D12)
 
 ## v1.x — after first use

@@ -16,7 +16,9 @@
     "seed": "node --experimental-strip-types scripts/seed-messy-products.ts",
     "e2e": "node e2e/run.mjs",
     "e2e:cancel": "node e2e/cancel.mjs",
-    "snomed:dose-forms": "node --experimental-strip-types scripts/fetch-snomed-dose-forms.ts"
+    "snomed:dose-forms": "node --experimental-strip-types scripts/fetch-snomed-dose-forms.ts",
+    "postbuild": "node scripts/check-css-isolation.mjs",
+    "e2e:isolation": "node e2e/isolation.mjs"
   },
   "dependencies": {
     "i18next": "^26.3.0",
@@ -36,6 +38,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "playwright": "^1.65.2",
+    "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",

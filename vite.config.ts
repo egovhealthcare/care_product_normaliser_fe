@@ -11,18 +11,29 @@ import { defineConfig } from "vite";
  * loaded on every host page (including login), so unscoped utilities such as
  * `.flex` would override the host's own responsive classes.
  */
-export const SCOPE_CLASS = "care-pn-root";
+const SCOPE_CLASS = "care-pn-root";
 
 const scopeSelectors = (): PostcssPlugin => ({
   postcssPlugin: "scope-to-plug-root",
+  AtRule: {
+    // `@property` registrations are document-wide and would replace the
+    // host's. The `properties` layer below sets the same defaults, scoped.
+    property(atRule) {
+      atRule.remove();
+    },
+    // Tailwind only applies those defaults where `@property` is unsupported;
+    // without `@property` they are needed everywhere, so drop the guard.
+    supports(atRule) {
+      const parent = atRule.parent as { type?: string; params?: string } | undefined;
+      if (parent?.type === "atrule" && parent.params === "properties")
+        atRule.replaceWith(atRule.nodes ?? []);
+    },
+  },
   Rule(rule) {
     if (rule.selector.startsWith(`.${SCOPE_CLASS}`)) return;
     // Keyframe steps ("from", "50%") are not selectors.
-    if (
-      rule.parent?.type === "atrule" &&
-      /keyframes$/.test((rule.parent as { name: string }).name)
-    )
-      return;
+    const parent = rule.parent as { type?: string; name?: string } | undefined;
+    if (parent?.type === "atrule" && /keyframes$/.test(parent.name ?? "")) return;
     rule.selectors = rule.selectors.map((s) => `.${SCOPE_CLASS} ${s}`);
   },
 });
