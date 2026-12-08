@@ -56,7 +56,8 @@ export const DOSAGE_FORMS: Record<string, string> = {
   caps: "Capsule",
   capsule: "Capsule",
   capsules: "Capsule",
-  inj: "Injection",
+  // Requester: keep the INJ abbreviation (no clinical reason to expand it; D44).
+  inj: "INJ",
   injection: "Injection",
   syp: "Syrup",
   syr: "Syrup",
@@ -79,7 +80,7 @@ export const DOSAGE_FORMS: Record<string, string> = {
  * no route-free "Injection" or "Drops"; it only has qualified forms such as
  * "Solution for injection" or "Eye drops", which an abbreviation can't tell us.
  */
-export const NON_SNOMED_DOSAGE_FORMS = new Set(["Injection", "Drops"]);
+export const NON_SNOMED_DOSAGE_FORMS = new Set(["Injection", "INJ", "Drops"]);
 
 /**
  * Common variants of multi-word SNOMED CT dose forms, mapped to the SNOMED

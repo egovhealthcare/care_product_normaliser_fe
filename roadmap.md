@@ -23,6 +23,7 @@
   - [x] `mL` (UCUM/ISMP), `cc` → `mL`, trailing-zero warning (ISMP)
   - [x] Dosage-form wording from SNOMED CT dose forms (D36–D39)
   - [x] SNOMED sentence case ("Eye drops") confirmed (D38)
+  - [x] Keep `INJ` as an abbreviation; only `INJ` (D44)
   - [ ] Optional synonym swaps toward SNOMED ("Enteric coated tablet" → "Gastro-resistant oral tablet", "Dry syrup" → "Powder for oral suspension"); these change words, so need sign-off
   - [ ] Decide on `IU` vs "international units" (ISMP)
   - [ ] Check how many staging products have coded `definitional` data (dose form, strength); if enough, build names from it

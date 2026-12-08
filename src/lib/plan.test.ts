@@ -13,7 +13,7 @@ describe("buildPlan", () => {
     let rows = buildRows([
       pk("a", "PCM TAB"),
       pk("b", "Paracetamol 500 mg Tablet"),
-      pk("c", "INJ X", [{ name_type: "alias", name: "INJ X" }]),
+      pk("c", "SYP X", [{ name_type: "alias", name: "SYP X" }]),
       pk("d", "TAB Y"),
     ]);
     rows = editSuggestion(rows, "a", "  PCM Tablet 500 mg ");
@@ -30,8 +30,8 @@ describe("buildPlan", () => {
       },
       {
         slug: "c",
-        oldName: "INJ X",
-        newName: "Injection X",
+        oldName: "SYP X",
+        newName: "Syrup X",
         productType: "medication",
         alternateName: "already_present",
         trailingZeros: [],

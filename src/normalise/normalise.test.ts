@@ -10,18 +10,20 @@ const HANDOVER_CASES: [string, string][] = [
   ["ORS powder 21.8GM", "ORS Powder 21.8 g"],
   ["Cotton  roll 500 GMS", "Cotton roll 500 g"],
   ["Paracetamol 250mg / 5ml syp", "Paracetamol 250 mg/5 mL Syrup"],
-  ["Inj. Ceftriaxone 1gm", "Injection Ceftriaxone 1 g"],
-  ["vitamin b12 1000MCG inj", "Vitamin B12 1000 mcg Injection"],
+  ["Inj. Ceftriaxone 1gm", "INJ Ceftriaxone 1 g"],
+  ["vitamin b12 1000MCG inj", "Vitamin B12 1000 mcg INJ"],
   ["Povidone iodine 5 % oint.", "Povidone iodine 5% Ointment"],
   ["Paracetamol 500 mg Tablet", "Paracetamol 500 mg Tablet"],
 ];
 
 // Real names from HMIS staging (read-only sample, 2026-12-07).
 const STAGING_CASES: [string, string][] = [
-  ["INJ CEFTRIXAONE 1000 MG", "Injection Ceftrixaone 1000 mg"],
+  ["INJ CEFTRIXAONE 1000 MG", "INJ Ceftrixaone 1000 mg"],
+  ["Inj Paracetamol 150 mg/mL", "INJ Paracetamol 150 mg/mL"],
+  ["inj. heparin 5000 iu", "INJ Heparin 5000 IU"],
   ["TAB PANTOPRAZOLE 40 MG", "Tablet Pantoprazole 40 mg"],
   ["TAB TRAMADOL + PCM", "Tablet Tramadol + PCM"],
-  ["INJ ETOMIDATE EMULSION 2MG/ML", "Injection Etomidate Emulsion 2 mg/mL"],
+  ["INJ ETOMIDATE EMULSION 2MG/ML", "INJ Etomidate Emulsion 2 mg/mL"],
   ["Erythropoietin Injection 10000 Iu/Ml", "Erythropoietin Injection 10000 IU/mL"],
   ["Xylometazoline Nasal Drops 0. 1 %", "Xylometazoline Nasal drops 0.1%"],
   ["Ketoconazole Cream 1 % w/w 15 gm", "Ketoconazole Cream 1% w/w 15 g"],
