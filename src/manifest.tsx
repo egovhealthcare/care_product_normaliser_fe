@@ -11,6 +11,9 @@ const NavIcon = () => (
     strokeWidth={2}
     strokeLinecap="round"
     strokeLinejoin="round"
+    // Plug CSS is scoped to the plug page, so size the sidebar icon inline.
+    width={16}
+    height={16}
     className="size-4"
     aria-hidden="true"
   >
@@ -23,14 +26,24 @@ const NavIcon = () => (
 const manifest = {
   plugin: "care_product_normaliser_fe",
   routes: {
-    "/facility/:facilityId/normalise_product_names": ({ facilityId }: { facilityId: string }) => (
+    "/facility/:facilityId/normalise_product_names": ({
+      facilityId,
+    }: {
+      facilityId: string;
+    }) => (
       <Suspense fallback={null}>
         <NormalisePage facilityId={facilityId} />
       </Suspense>
     ),
   },
   // CARE 3.0 builds `/facility/${facilityId}/${url}`, so no leading slash.
-  navItems: [{ name: "Normalise product names", url: "normalise_product_names", icon: <NavIcon /> }],
+  navItems: [
+    {
+      name: "Normalise product names",
+      url: "normalise_product_names",
+      icon: <NavIcon />,
+    },
+  ],
 };
 
 export default manifest;

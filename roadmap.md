@@ -8,6 +8,8 @@
 - [x] Report + CSV
 - [x] Terraform-style plan before apply: highlighted diff, plan view, plan CSV
 - [x] Local end-to-end verification against care_fe 3.0.5 + local backend `3.0` (E2E 33/33 + cancel 7/7)
+- [x] Hotfix: plug CSS scoped to its own page; it was breaking host pages on staging (D42)
+- [ ] Add a CI check that the built CSS has only `.care-pn-root` selectors
 - [ ] Requester sign-off on rule defaults (`decisions.md` D7–D12)
 
 ## v1.x — after first use

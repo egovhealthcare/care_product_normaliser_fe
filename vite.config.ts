@@ -3,7 +3,29 @@ import federation from "@originjs/vite-plugin-federation";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import type { Plugin as PostcssPlugin } from "postcss";
 import { defineConfig } from "vite";
+
+/**
+ * Root class every plug stylesheet rule is scoped under. The plug's CSS is
+ * loaded on every host page (including login), so unscoped utilities such as
+ * `.flex` would override the host's own responsive classes.
+ */
+export const SCOPE_CLASS = "care-pn-root";
+
+const scopeSelectors = (): PostcssPlugin => ({
+  postcssPlugin: "scope-to-plug-root",
+  Rule(rule) {
+    if (rule.selector.startsWith(`.${SCOPE_CLASS}`)) return;
+    // Keyframe steps ("from", "50%") are not selectors.
+    if (
+      rule.parent?.type === "atrule" &&
+      /keyframes$/.test((rule.parent as { name: string }).name)
+    )
+      return;
+    rule.selectors = rule.selectors.map((s) => `.${SCOPE_CLASS} ${s}`);
+  },
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,6 +46,9 @@ export default defineConfig({
     tailwindcss(),
     react(),
   ],
+  css: {
+    postcss: { plugins: [scopeSelectors()] },
+  },
   build: {
     target: "esnext",
     minify: true,
