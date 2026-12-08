@@ -35,10 +35,9 @@ export interface ProductKnowledgeRename {
   names: ProductName[];
 }
 
+/** CARE 3.0 list response: `count` and `results` only (no `next`/`previous` links). */
 export interface Paginated<T> {
   count: number;
-  next: string | null;
-  previous: string | null;
   results: T[];
 }
 

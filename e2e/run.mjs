@@ -29,7 +29,7 @@ async function listAll(token, facility) {
   for (let o = 0; ; o += 200) {
     const { data } = await api("GET", `/api/v1/product_knowledge/?facility=${facility}&limit=200&offset=${o}`, token);
     out.push(...data.results);
-    if (!data.next) return out;
+    if (data.results.length === 0 || out.length >= data.count) return out; // no `next` in CARE 3.0
   }
 }
 const pick = (p) => ({

@@ -8,6 +8,7 @@
 //   --other-facility  Second facility for the scope check (default: second facility listed).
 //   --user/--password       Facility admin login (default care-fac-admin / Ohcn@123).
 //   --admin/--admin-password Superuser login for the instance-wide row (default admin / admin).
+//   --bulk N          Also create N generated messy names (e.g. 450) to test multi-page scans.
 //
 // Refuses to run against anything other than localhost.
 
@@ -22,6 +23,7 @@ const { values: args } = parseArgs({
     password: { type: "string", default: "Ohcn@123" },
     admin: { type: "string", default: "admin" },
     "admin-password": { type: "string", default: "admin" },
+    bulk: { type: "string", default: "0" },
   },
 });
 
@@ -119,6 +121,20 @@ async function main() {
     await call("POST", "/api/v1/product_knowledge/", token, productBody(name, i, facility));
   }
   console.log(`Created ${MESSY_NAMES.length} messy products in facility ${facility}`);
+
+  // Unique, all-caps names with a glued unit and a TAB abbreviation, so every one changes.
+  const bulk = Number(args.bulk);
+  const bulkNames = Array.from({ length: bulk }, (_, n) => `BULK ${RUN} ITEM ${n} ${n + 1}MG TAB`);
+  for (let i = 0; i < bulkNames.length; i += 8) {
+    await Promise.all(
+      bulkNames
+        .slice(i, i + 8)
+        .map((name, j) =>
+          call("POST", "/api/v1/product_knowledge/", token, productBody(name, 1000 + i + j, facility)),
+        ),
+    );
+  }
+  if (bulk) console.log(`Created ${bulk} bulk products in facility ${facility}`);
 
   // Must never appear in a scan of `facility`.
   const instanceName = `INSTANCE WIDE PCM 500MG TAB ${RUN}`;

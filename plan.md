@@ -32,6 +32,7 @@ Build plan for `care_product_normaliser_fe` (v1), from the handover dated 2026-1
 | 24 | Hotfix: scope all plug CSS under `.care-pn-root` (it broke the staging login page) | Done, pushed (`181e758`), live | D42. Lint, typecheck, 350 unit tests pass. Built CSS has no unscoped selectors. Staging login renders with the fixed build swapped in. |
 | 25 | Isolation hardening: no global `@property`, postbuild CSS check, `e2e/isolation.mjs`, CI | Done, pushed (`7b5d062`), live | D43. Lint, typecheck, 350 unit tests pass. Isolation check: old build fails (58 diffs), new and live pass on the staging login. |
 | 26 | Keep `INJ` (no longer expanded to `Injection`) | Done, pushed | D44. 362 unit tests, lint, typecheck pass. Staging sample: 1,577 unique names change. |
+| 27 | Fix scan stopping at 200 products (page by `count`); paging unit tests; multi-batch e2e (`e2e/bulk.mjs`, `seed --bulk`) | Done, pushed | D45. 371 unit tests, lint, typecheck pass. Local e2e: 1,501 products / 8 pages / 477 renames, 14/14. |
 
 ## Acceptance criteria status (handover §7)
 

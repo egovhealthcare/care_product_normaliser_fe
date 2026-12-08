@@ -33,7 +33,8 @@ export async function listFacilityProducts(
     );
     all.push(...page.results);
     onProgress?.(all.length, page.count);
-    if (!page.next || page.results.length === 0) break;
+    // CARE 3.0 list responses have no `next` link, only `count`.
+    if (page.results.length === 0 || offset + page.results.length >= page.count) break;
   }
   return all.filter((p) => !p.is_instance_level);
 }

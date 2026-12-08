@@ -24,6 +24,10 @@ node e2e/run.mjs <facilityId> <otherFacilityId> <outDir>    # main flow (needs a
 npm run seed -- --facility <id> --other-facility <id>       # fresh rows for the cancel test
 node e2e/cancel.mjs <facilityId> <outDir>
 
+# More than 200 products: multi-page scan + bulk apply
+npm run seed -- --facility <id> --other-facility <id> --bulk 450
+node e2e/bulk.mjs <facilityId> <outDir>
+
 # Host pages unchanged by the plug (page loads only; works against any CARE frontend)
 PLUG_DIST=dist node e2e/isolation.mjs http://localhost:4000/login
 ```
